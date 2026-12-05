@@ -123,7 +123,7 @@ website:
         - text: "Nbdev Automation"
           href: https://bthek1.github.io/nbdevAuto/
         - text: "ROS2 Docs"
-          href: https://bthek1.github.io/ROS2_docs/
+          href: https://bthek1.github.io/ROS2_Docs/
 
     tools:
       - icon: github
