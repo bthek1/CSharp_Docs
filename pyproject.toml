@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "CSharp_Docs"
+dynamic = ["version"]
+description = "C# language and syntax reference, from types to async and LINQ"
+readme = "README.md"
+requires-python = ">=3.7"
+license = {text = "Apache-2.0"}
+authors = [{name = "Benedict Thekkel", email = "bthekkel1@gmail.com"}]
+keywords = ['nbdev', 'jupyter', 'notebook', 'csharp', 'dotnet']
+classifiers = ["Natural Language :: English", "Intended Audience :: Developers", "Development Status :: 3 - Alpha", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3 :: Only"]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/bthek1/CSharp_Docs"
+Documentation = "https://bthek1.github.io/CSharp_Docs"
+
+[project.entry-points.nbdev]
+CSharp_Docs = "CSharp_Docs._modidx:d"
+
+[tool.setuptools.dynamic]
+version = {attr = "CSharp_Docs.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["CSharp_Docs"]
+
+[tool.nbdev]
+title = "C# Docs"
+custom_sidebar = true

@@ -1,0 +1,14 @@
+project:
+  output-dir: _docs
+
+website:
+  title: "C# Docs"
+  site-url: "https://bthek1.github.io/CSharp_Docs"
+  description: "C# language and syntax reference, from types to async and LINQ"
+  repo-branch: main
+  repo-url: "https://github.com/bthek1/CSharp_Docs"
+
+format-links:
+  - html
+  - format: commonmark
+    text: Markdown
