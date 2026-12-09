@@ -1,0 +1,7 @@
+# C# Docs
+
+> C# language and syntax reference, from types to async and LINQ
+
+## Pages
+
+- [C# Docs](https://bthek1.github.io/CSharp_Docs/index.llms.md)

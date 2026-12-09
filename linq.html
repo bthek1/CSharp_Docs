@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Benedict Thekkel">
+<meta name="description" content="Language Integrated Query: query and method syntax, the core operators, deferred execution, and IEnumerable vs IQueryable.">
+
+<title>LINQ – C# Docs</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./pattern_matching.html" rel="next">
+<link href="./delegates_lambdas_events.html" rel="prev">
+<link href="./favi.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-84d1bd2d5989de84e429ddc40edc19f2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-86b98480859bbb65f9f6272614027282.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-84d1bd2d5989de84e429ddc40edc19f2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<meta property="og:title" content="LINQ – C# Docs">
+<meta property="og:description" content="Language Integrated Query: query and method syntax, the core operators, deferred execution, and IEnumerable vs IQueryable.">
+<meta property="og:image" content="https://bthek1.github.io/CSharp_Docs/Logo.svg">
+<meta property="og:site_name" content="C# Docs">
+<meta name="twitter:title" content="LINQ – C# Docs">
+<meta name="twitter:description" content="Language Integrated Query: query and method syntax, the core operators, deferred execution, and IEnumerable vs IQueryable.">
+<meta name="twitter:image" content="https://bthek1.github.io/CSharp_Docs/Logo.svg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-sidebar floating nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      refreshSafariScrollbar();
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="./index.html" class="navbar-brand navbar-brand-logo">
+    <img src="./Logo.svg" alt="Benedict Thekkel" class="navbar-logo light-content">
+    <img src="./Logo.svg" alt="Benedict Thekkel" class="navbar-logo dark-content">
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-docs" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Docs</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-docs">    
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/bthek1_blog/">
+ <span class="dropdown-text">Blog</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/Ideas/">
+ <span class="dropdown-text">Ideas</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/Other/">
+ <span class="dropdown-text">Other</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-business" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Business</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-business">    
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/Business_docs/">
+ <span class="dropdown-text">Business Docs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/Finances/">
+ <span class="dropdown-text">Finances</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-web" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Web</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-web">    
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/Web_development/">
+ <span class="dropdown-text">Web Development</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/Front_End/">
+ <span class="dropdown-text">Front End</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/Back_End/">
+ <span class="dropdown-text">Back End</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/IaaS_docs/">
+ <span class="dropdown-text">IaaS Docs</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-machine-learning" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Machine Learning</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-machine-learning">    
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/ML_methods/">
+ <span class="dropdown-text">ML Methods</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/ML_Timeseries/">
+ <span class="dropdown-text">ML Timeseries</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-deep-learning" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Deep Learning</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-deep-learning">    
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/FastAI_course/">
+ <span class="dropdown-text">FastAI course</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/DL_methods/">
+ <span class="dropdown-text">DL Methods</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/DL_tasks/">
+ <span class="dropdown-text">DL Tasks</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-tools" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Tools</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-tools">    
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/Software_Tools/">
+ <span class="dropdown-text">Software Tools</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/Hardware_Tools/">
+ <span class="dropdown-text">Hardware Tools</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/Electrical_Docs/">
+ <span class="dropdown-text">Electrical Docs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/Python_Docs/">
+ <span class="dropdown-text">Python Docs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/CSharp_Docs/">
+ <span class="dropdown-text">C# Docs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/nbship/">
+ <span class="dropdown-text">Nbship</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://bthek1.github.io/ROS2_Docs/">
+ <span class="dropdown-text">ROS2 Docs</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools tools-wide">
+    <div class="dropdown">
+      <a href="" title="" id="quarto-navigation-tool-dropdown-0" class="quarto-navigation-tool dropdown-toggle px-1" data-bs-toggle="dropdown" aria-expanded="false" role="link" aria-label="Github"><i class="bi bi-github"></i></a>
+      <ul class="dropdown-menu" aria-labelledby="quarto-navigation-tool-dropdown-0">
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="https://github.com/bthek1/CSharp_Docs">
+              <i class="bi bi-code-slash pe-1"></i>
+            Source Code
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="https://github.com/bthek1/CSharp_Docs/issues/new">
+              <i class="bi bi-bug pe-1"></i>
+            Report a Bug
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="https://github.com/bthek1/CSharp_Docs/issues/new">
+              <i class="bi bi-chat-right-text pe-1"></i>
+            Ask a Question
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item quarto-navbar-tools-item" href="https://github.com/bthek1/CSharp_Docs/issues">
+              <i class="bi bi-list-ul pe-1"></i>
+            All Issues
+            </a>
+          </li>
+      </ul>
+    </div>
+    <a href="https://www.linkedin.com/in/benedict-thekkel/" title="" class="quarto-navigation-tool px-1" aria-label="Linkedin"><i class="bi bi-linkedin"></i></a>
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./linq.html">LINQ</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">C# Docs</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./overview.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">C# and .NET Overview</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./types_and_variables.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Types and Variables</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./operators_and_expressions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Operators and Expressions</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./control_flow.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Control Flow</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./methods.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Methods</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./strings.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Strings</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./collections.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Collections</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./classes_and_objects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Classes and Objects</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./inheritance_and_polymorphism.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Inheritance and Polymorphism</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./interfaces.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Interfaces</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./structs_records_enums.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Structs, Records and Enums</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./generics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Generics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./delegates_lambdas_events.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Delegates, Lambdas and Events</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./linq.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">LINQ</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./pattern_matching.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Pattern Matching</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./nullable_reference_types.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Nullable Reference Types</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./exceptions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Exceptions</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./async_await.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Async and Await</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./memory_and_performance.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Memory and Performance</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./attributes_and_reflection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Attributes and Reflection</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./projects_and_packages.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Projects and Packages</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-linq-is" id="toc-what-linq-is" class="nav-link active" data-scroll-target="#what-linq-is">1. What LINQ Is</a>
+  <ul class="collapse">
+  <li><a href="#mapping-from-python" id="toc-mapping-from-python" class="nav-link" data-scroll-target="#mapping-from-python">Mapping from Python</a></li>
+  </ul></li>
+  <li><a href="#query-syntax-vs-method-syntax" id="toc-query-syntax-vs-method-syntax" class="nav-link" data-scroll-target="#query-syntax-vs-method-syntax">2. Query Syntax vs Method Syntax</a>
+  <ul class="collapse">
+  <li><a href="#which-to-use" id="toc-which-to-use" class="nav-link" data-scroll-target="#which-to-use">Which to use</a></li>
+  </ul></li>
+  <li><a href="#filtering-projection-and-ordering" id="toc-filtering-projection-and-ordering" class="nav-link" data-scroll-target="#filtering-projection-and-ordering">3. Filtering, Projection and Ordering</a>
+  <ul class="collapse">
+  <li><a href="#where-and-select" id="toc-where-and-select" class="nav-link" data-scroll-target="#where-and-select"><code>Where</code> and <code>Select</code></a></li>
+  <li><a href="#selectmany-flatten" id="toc-selectmany-flatten" class="nav-link" data-scroll-target="#selectmany-flatten"><code>SelectMany</code>: flatten</a></li>
+  <li><a href="#orderby-thenby-and-order" id="toc-orderby-thenby-and-order" class="nav-link" data-scroll-target="#orderby-thenby-and-order"><code>OrderBy</code>, <code>ThenBy</code> and <code>Order</code></a></li>
+  </ul></li>
+  <li><a href="#grouping-joining-and-aggregating" id="toc-grouping-joining-and-aggregating" class="nav-link" data-scroll-target="#grouping-joining-and-aggregating">4. Grouping, Joining and Aggregating</a>
+  <ul class="collapse">
+  <li><a href="#groupby" id="toc-groupby" class="nav-link" data-scroll-target="#groupby"><code>GroupBy</code></a></li>
+  <li><a href="#tolookup" id="toc-tolookup" class="nav-link" data-scroll-target="#tolookup"><code>ToLookup</code></a></li>
+  <li><a href="#join-and-groupjoin" id="toc-join-and-groupjoin" class="nav-link" data-scroll-target="#join-and-groupjoin"><code>Join</code> and <code>GroupJoin</code></a></li>
+  <li><a href="#aggregates-and-aggregate" id="toc-aggregates-and-aggregate" class="nav-link" data-scroll-target="#aggregates-and-aggregate">Aggregates and <code>Aggregate</code></a></li>
+  </ul></li>
+  <li><a href="#element-operators-and-quantifiers" id="toc-element-operators-and-quantifiers" class="nav-link" data-scroll-target="#element-operators-and-quantifiers">5. Element Operators and Quantifiers</a>
+  <ul class="collapse">
+  <li><a href="#any-all-contains" id="toc-any-all-contains" class="nav-link" data-scroll-target="#any-all-contains"><code>Any</code>, <code>All</code>, <code>Contains</code></a></li>
+  <li><a href="#first-vs-single-and-their-ordefault-forms" id="toc-first-vs-single-and-their-ordefault-forms" class="nav-link" data-scroll-target="#first-vs-single-and-their-ordefault-forms"><code>First</code> vs <code>Single</code> and their <code>OrDefault</code> forms</a></li>
+  </ul></li>
+  <li><a href="#deferred-vs-immediate-execution" id="toc-deferred-vs-immediate-execution" class="nav-link" data-scroll-target="#deferred-vs-immediate-execution">6. Deferred vs Immediate Execution</a>
+  <ul class="collapse">
+  <li><a href="#which-operators-run-immediately" id="toc-which-operators-run-immediately" class="nav-link" data-scroll-target="#which-operators-run-immediately">Which operators run immediately</a></li>
+  <li><a href="#writing-your-own-operator" id="toc-writing-your-own-operator" class="nav-link" data-scroll-target="#writing-your-own-operator">Writing your own operator</a></li>
+  </ul></li>
+  <li><a href="#the-multiple-enumeration-trap" id="toc-the-multiple-enumeration-trap" class="nav-link" data-scroll-target="#the-multiple-enumeration-trap">7. The Multiple Enumeration Trap</a>
+  <ul class="collapse">
+  <li><a href="#method-signatures-that-help" id="toc-method-signatures-that-help" class="nav-link" data-scroll-target="#method-signatures-that-help">Method signatures that help</a></li>
+  </ul></li>
+  <li><a href="#ienumerablet-vs-iqueryablet-ef-core" id="toc-ienumerablet-vs-iqueryablet-ef-core" class="nav-link" data-scroll-target="#ienumerablet-vs-iqueryablet-ef-core">8. <code>IEnumerable&lt;T&gt;</code> vs <code>IQueryable&lt;T&gt;</code> (EF Core)</a>
+  <ul class="collapse">
+  <li><a href="#the-asenumerable-boundary" id="toc-the-asenumerable-boundary" class="nav-link" data-scroll-target="#the-asenumerable-boundary">The <code>AsEnumerable</code> boundary</a></li>
+  </ul></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">9. Summary</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.dev/bthek1/CSharp_Docs/blob/main/13_LINQ.ipynb" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/bthek1/CSharp_Docs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">LINQ</h1>
+</div>
+
+<div>
+  <div class="description">
+    Language Integrated Query: query and method syntax, the core operators, deferred execution, and IEnumerable vs IQueryable.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Benedict Thekkel </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- WARNING: THIS FILE WAS AUTOGENERATED! DO NOT EDIT! -->
+<section id="what-linq-is" class="level2">
+<h2 class="anchored" data-anchor-id="what-linq-is">1. What LINQ Is</h2>
+<p>LINQ (Language Integrated Query) is a set of extension methods over sequences, plus a query syntax that compiles to those methods. It arrived in C# 3 together with lambdas, extension methods, anonymous types and <code>var</code>. Those features were added largely to make LINQ possible.</p>
+<p>Any type that implements <code>IEnumerable&lt;T&gt;</code> gets the operators by adding <code>using System.Linq;</code>. In .NET 6+ projects, implicit usings import it for you. Arrays, <code>List&lt;T&gt;</code>, <code>Dictionary&lt;TKey, TValue&gt;</code>, strings and your own iterator methods all qualify.</p>
+<p>The examples in this notebook use this data:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span> record <span class="fu">Product</span><span class="op">(</span><span class="dt">int</span> Id<span class="op">,</span> <span class="dt">string</span> Name<span class="op">,</span> <span class="dt">string</span> Category<span class="op">,</span> <span class="dt">decimal</span> Price<span class="op">,</span> <span class="dt">int</span> Stock<span class="op">);</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span> record <span class="fu">Order</span><span class="op">(</span><span class="dt">int</span> Id<span class="op">,</span> <span class="dt">int</span> ProductId<span class="op">,</span> <span class="dt">string</span> Customer<span class="op">,</span> <span class="dt">int</span> Quantity<span class="op">);</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> products <span class="op">=</span> <span class="kw">new</span> List<span class="op">&lt;</span>Product<span class="op">&gt;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">new</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="st">"Keyboard"</span><span class="op">,</span> <span class="st">"Peripherals"</span><span class="op">,</span> <span class="fl">89.00m</span><span class="op">,</span> <span class="dv">12</span><span class="op">),</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">new</span><span class="op">(</span><span class="dv">2</span><span class="op">,</span> <span class="st">"Mouse"</span><span class="op">,</span>    <span class="st">"Peripherals"</span><span class="op">,</span> <span class="fl">35.00m</span><span class="op">,</span> <span class="dv">0</span><span class="op">),</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">new</span><span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="st">"Monitor"</span><span class="op">,</span>  <span class="st">"Displays"</span><span class="op">,</span>   <span class="fl">329.00m</span><span class="op">,</span> <span class="dv">4</span><span class="op">),</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">new</span><span class="op">(</span><span class="dv">4</span><span class="op">,</span> <span class="st">"Webcam"</span><span class="op">,</span>   <span class="st">"Peripherals"</span><span class="op">,</span> <span class="fl">79.00m</span><span class="op">,</span> <span class="dv">7</span><span class="op">),</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">new</span><span class="op">(</span><span class="dv">5</span><span class="op">,</span> <span class="st">"Laptop"</span><span class="op">,</span>   <span class="st">"Computers"</span><span class="op">,</span> <span class="fl">1899.00m</span><span class="op">,</span> <span class="dv">2</span><span class="op">),</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> orders <span class="op">=</span> <span class="kw">new</span> List<span class="op">&lt;</span>Order<span class="op">&gt;</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">new</span><span class="op">(</span><span class="dv">100</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="st">"alice"</span><span class="op">,</span> <span class="dv">2</span><span class="op">),</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="kw">new</span><span class="op">(</span><span class="dv">101</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="st">"bob"</span><span class="op">,</span>   <span class="dv">1</span><span class="op">),</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">new</span><span class="op">(</span><span class="dv">102</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="st">"bob"</span><span class="op">,</span>   <span class="dv">1</span><span class="op">),</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">new</span><span class="op">(</span><span class="dv">103</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="st">"alice"</span><span class="op">,</span> <span class="dv">1</span><span class="op">),</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="mapping-from-python" class="level3">
+<h3 class="anchored" data-anchor-id="mapping-from-python">Mapping from Python</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 57%">
+<col style="width: 42%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Python</th>
+<th>LINQ</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>[p.name for p in ps if p.price &lt; 100]</code></td>
+<td><code>ps.Where(p =&gt; p.Price &lt; 100).Select(p =&gt; p.Name)</code></td>
+</tr>
+<tr class="even">
+<td><code>map(f, xs)</code></td>
+<td><code>xs.Select(f)</code></td>
+</tr>
+<tr class="odd">
+<td><code>filter(pred, xs)</code></td>
+<td><code>xs.Where(pred)</code></td>
+</tr>
+<tr class="even">
+<td><code>sorted(xs, key=k)</code></td>
+<td><code>xs.OrderBy(k)</code></td>
+</tr>
+<tr class="odd">
+<td><code>itertools.groupby(sorted(xs, key=k), k)</code></td>
+<td><code>xs.GroupBy(k)</code> (no pre-sort needed)</td>
+</tr>
+<tr class="even">
+<td><code>itertools.chain.from_iterable(xss)</code></td>
+<td><code>xss.SelectMany(x =&gt; x)</code></td>
+</tr>
+<tr class="odd">
+<td><code>itertools.islice(xs, 5)</code></td>
+<td><code>xs.Take(5)</code></td>
+</tr>
+<tr class="even">
+<td><code>itertools.takewhile(pred, xs)</code></td>
+<td><code>xs.TakeWhile(pred)</code></td>
+</tr>
+<tr class="odd">
+<td><code>functools.reduce(f, xs, init)</code></td>
+<td><code>xs.Aggregate(init, f)</code></td>
+</tr>
+<tr class="even">
+<td><code>any(pred(x) for x in xs)</code></td>
+<td><code>xs.Any(pred)</code></td>
+</tr>
+<tr class="odd">
+<td><code>sum(x.qty for x in xs)</code></td>
+<td><code>xs.Sum(x =&gt; x.Qty)</code></td>
+</tr>
+<tr class="even">
+<td><code>zip(a, b)</code></td>
+<td><code>a.Zip(b)</code></td>
+</tr>
+<tr class="odd">
+<td><code>itertools.batched(xs, 3)</code> (3.12)</td>
+<td><code>xs.Chunk(3)</code> (.NET 6)</td>
+</tr>
+<tr class="even">
+<td><code>dict((k(x), x) for x in xs)</code></td>
+<td><code>xs.ToDictionary(k)</code></td>
+</tr>
+<tr class="odd">
+<td>A generator expression</td>
+<td>Any LINQ chain: lazy by default</td>
+</tr>
+</tbody>
+</table>
+<p>The last row is the key point. A LINQ chain behaves like a Python generator pipeline, not like a list comprehension. Section 6 covers this.</p>
+<hr>
+</section>
+</section>
+<section id="query-syntax-vs-method-syntax" class="level2">
+<h2 class="anchored" data-anchor-id="query-syntax-vs-method-syntax">2. Query Syntax vs Method Syntax</h2>
+<p>LINQ has two syntaxes. The compiler translates query syntax into method calls, so both produce the same code.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Query syntax</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> cheapQuery <span class="op">=</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    from p <span class="kw">in</span> products</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    where p<span class="op">.</span><span class="fu">Price</span> <span class="op">&lt;</span> <span class="dv">100</span>m</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    orderby p<span class="op">.</span><span class="fu">Price</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    select p<span class="op">.</span><span class="fu">Name</span><span class="op">;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co">// Method syntax: what the compiler generates from the query above</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> cheapMethod <span class="op">=</span> products</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">Where</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Price</span> <span class="op">&lt;</span> <span class="dv">100</span>m<span class="op">)</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">OrderBy</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Price</span><span class="op">)</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">Select</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Name</span><span class="op">);</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="dt">string</span><span class="op">.</span><span class="fu">Join</span><span class="op">(</span><span class="st">", "</span><span class="op">,</span> cheapMethod<span class="op">));</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="co">// Output: Mouse, Webcam, Keyboard</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<section id="which-to-use" class="level3">
+<h3 class="anchored" data-anchor-id="which-to-use">Which to use</h3>
+<p>Method syntax is the common default in modern code. It covers every operator, while query syntax covers only a subset: <code>Count</code>, <code>First</code>, <code>Take</code>, <code>Distinct</code> and others have no keyword. Query syntax reads better in two cases:</p>
+<ul>
+<li>Joins, where <code>join ... on ... equals ...</code> is clearer than the four-argument <code>Join</code> call.</li>
+<li>Queries that need an intermediate variable, through <code>let</code>.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> withTax <span class="op">=</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    from p <span class="kw">in</span> products</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    let gross <span class="op">=</span> p<span class="op">.</span><span class="fu">Price</span> <span class="op">*</span> <span class="fl">1.1m</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    where gross <span class="op">&gt;</span> <span class="dv">100</span>m</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    select <span class="kw">new</span> <span class="op">{</span> p<span class="op">.</span><span class="fu">Name</span><span class="op">,</span> Gross <span class="op">=</span> gross <span class="op">};</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> <span class="op">(</span><span class="dt">var</span> x <span class="kw">in</span> withTax<span class="op">)</span> Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"{x.Name}: {x.Gross:0.00}"</span><span class="op">);</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="co">// Output:</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="co">// Monitor: 361.90</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="co">// Laptop: 2088.90</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>new { p.Name, Gross = gross }</code> creates an anonymous type. It is a compiler-generated, immutable class with value equality. It is handy inside a method. You cannot return it with a useful static type, so use a record when the result leaves the method.</p>
+<hr>
+</section>
+</section>
+<section id="filtering-projection-and-ordering" class="level2">
+<h2 class="anchored" data-anchor-id="filtering-projection-and-ordering">3. Filtering, Projection and Ordering</h2>
+<section id="where-and-select" class="level3">
+<h3 class="anchored" data-anchor-id="where-and-select"><code>Where</code> and <code>Select</code></h3>
+<p><code>Where</code> filters. <code>Select</code> maps each element to a new value. Both have an overload that also passes the index.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> inStock <span class="op">=</span> products<span class="op">.</span><span class="fu">Where</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Stock</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">);</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> labels  <span class="op">=</span> products<span class="op">.</span><span class="fu">Select</span><span class="op">((</span>p<span class="op">,</span> i<span class="op">)</span> <span class="op">=&gt;</span> $<span class="st">"{i + 1}. {p.Name}"</span><span class="op">);</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>labels<span class="op">.</span><span class="fu">First</span><span class="op">());</span>   <span class="co">// Output: 1. Keyboard</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="selectmany-flatten" class="level3">
+<h3 class="anchored" data-anchor-id="selectmany-flatten"><code>SelectMany</code>: flatten</h3>
+<p><code>SelectMany</code> maps each element to a sequence, then concatenates all the sequences into one. Use it for nested collections and for cross products.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> categoriesWithTags <span class="op">=</span> <span class="kw">new</span> Dictionary<span class="op">&lt;</span><span class="dt">string</span><span class="op">,</span> <span class="dt">string</span><span class="op">[]&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span><span class="st">"Peripherals"</span><span class="op">]</span> <span class="op">=</span> <span class="op">[</span><span class="st">"usb"</span><span class="op">,</span> <span class="st">"input"</span><span class="op">],</span>      <span class="co">// C# 12 collection expressions</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">[</span><span class="st">"Displays"</span><span class="op">]</span>    <span class="op">=</span> <span class="op">[</span><span class="st">"hdmi"</span><span class="op">,</span> <span class="st">"4k"</span><span class="op">],</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> allTags <span class="op">=</span> categoriesWithTags<span class="op">.</span><span class="fu">SelectMany</span><span class="op">(</span>kv <span class="op">=&gt;</span> kv<span class="op">.</span><span class="fu">Value</span><span class="op">);</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="dt">string</span><span class="op">.</span><span class="fu">Join</span><span class="op">(</span><span class="st">","</span><span class="op">,</span> allTags<span class="op">));</span>   <span class="co">// Output: usb,input,hdmi,4k</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">// The overload with a result selector keeps the parent</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> pairs <span class="op">=</span> categoriesWithTags<span class="op">.</span><span class="fu">SelectMany</span><span class="op">(</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    kv <span class="op">=&gt;</span> kv<span class="op">.</span><span class="fu">Value</span><span class="op">,</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>kv<span class="op">,</span> tag<span class="op">)</span> <span class="op">=&gt;</span> $<span class="st">"{kv.Key}:{tag}"</span><span class="op">);</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>pairs<span class="op">.</span><span class="fu">First</span><span class="op">());</span>               <span class="co">// Output: Peripherals:usb</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In query syntax, two <code>from</code> clauses compile to <code>SelectMany</code>, exactly like a nested comprehension <code>[(a, b) for a in xs for b in ys]</code>.</p>
+</section>
+<section id="orderby-thenby-and-order" class="level3">
+<h3 class="anchored" data-anchor-id="orderby-thenby-and-order"><code>OrderBy</code>, <code>ThenBy</code> and <code>Order</code></h3>
+<p><code>OrderBy</code> sorts by a key. Add more keys with <code>ThenBy</code>, not a second <code>OrderBy</code>. A second <code>OrderBy</code> re-sorts the whole sequence and discards the first order.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> sorted <span class="op">=</span> products</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">OrderBy</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Category</span><span class="op">)</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">ThenByDescending</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Price</span><span class="op">)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">Select</span><span class="op">(</span>p <span class="op">=&gt;</span> $<span class="st">"{p.Category}/{p.Name}"</span><span class="op">);</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="dt">string</span><span class="op">.</span><span class="fu">Join</span><span class="op">(</span><span class="st">" "</span><span class="op">,</span> sorted<span class="op">));</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Output: Computers/Laptop Displays/Monitor Peripherals/Keyboard Peripherals/Webcam Peripherals/Mouse</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> numbers <span class="op">=</span> <span class="kw">new</span><span class="op">[]</span> <span class="op">{</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">9</span> <span class="op">}.</span><span class="fu">Order</span><span class="op">();</span>   <span class="co">// .NET 7: sort by the element itself</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>LINQ sorting is <strong>stable</strong>: equal keys keep their input order, like Python’s <code>sorted</code>.</p>
+<hr>
+</section>
+</section>
+<section id="grouping-joining-and-aggregating" class="level2">
+<h2 class="anchored" data-anchor-id="grouping-joining-and-aggregating">4. Grouping, Joining and Aggregating</h2>
+<section id="groupby" class="level3">
+<h3 class="anchored" data-anchor-id="groupby"><code>GroupBy</code></h3>
+<p><code>GroupBy</code> returns a sequence of <code>IGrouping&lt;TKey, TElement&gt;</code>. Each grouping has a <code>Key</code> and is itself a sequence of elements.</p>
+<p>Unlike <code>itertools.groupby</code>, it groups all matching keys together. You do not need to sort first.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> byCategory <span class="op">=</span> products</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">GroupBy</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Category</span><span class="op">)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">Select</span><span class="op">(</span>g <span class="op">=&gt;</span> <span class="kw">new</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        Category <span class="op">=</span> g<span class="op">.</span><span class="fu">Key</span><span class="op">,</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        Count <span class="op">=</span> g<span class="op">.</span><span class="fu">Count</span><span class="op">(),</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        Value <span class="op">=</span> g<span class="op">.</span><span class="fu">Sum</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Price</span> <span class="op">*</span> p<span class="op">.</span><span class="fu">Stock</span><span class="op">),</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">});</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> <span class="op">(</span><span class="dt">var</span> g <span class="kw">in</span> byCategory<span class="op">)</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"{g.Category}: {g.Count} items, stock value {g.Value}"</span><span class="op">);</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="co">// Output:</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="co">// Peripherals: 3 items, stock value 1621.00</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="co">// Displays: 1 items, stock value 1316.00</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="co">// Computers: 1 items, stock value 3798.00</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Groups come out in the order their first element appeared. .NET 9 adds <code>CountBy</code> and <code>AggregateBy</code> for the common “count per key” case without building groups.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> <span class="op">(</span><span class="fu">var</span> <span class="op">(</span>category<span class="op">,</span> count<span class="op">)</span> <span class="kw">in</span> products<span class="op">.</span><span class="fu">CountBy</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Category</span><span class="op">))</span>   <span class="co">// .NET 9</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"{category}={count}"</span><span class="op">);</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Output:</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Peripherals=3</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Displays=1</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">// Computers=1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="tolookup" class="level3">
+<h3 class="anchored" data-anchor-id="tolookup"><code>ToLookup</code></h3>
+<p><code>ToLookup</code> is the eager version of <code>GroupBy</code>. It builds a read-only multi-map at once. Indexing a missing key returns an empty sequence, not an exception.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> lookup <span class="op">=</span> orders<span class="op">.</span><span class="fu">ToLookup</span><span class="op">(</span>o <span class="op">=&gt;</span> o<span class="op">.</span><span class="fu">Customer</span><span class="op">);</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>lookup<span class="op">[</span><span class="st">"alice"</span><span class="op">].</span><span class="fu">Count</span><span class="op">());</span>   <span class="co">// Output: 2</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>lookup<span class="op">[</span><span class="st">"carol"</span><span class="op">].</span><span class="fu">Count</span><span class="op">());</span>   <span class="co">// Output: 0</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="join-and-groupjoin" class="level3">
+<h3 class="anchored" data-anchor-id="join-and-groupjoin"><code>Join</code> and <code>GroupJoin</code></h3>
+<p><code>Join</code> is an inner join on equal keys. It builds a hash table from the inner sequence, so it runs in roughly O(n + m), not O(n * m).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb10"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Query syntax</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> lines <span class="op">=</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    from o <span class="kw">in</span> orders</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    join p <span class="kw">in</span> products on o<span class="op">.</span><span class="fu">ProductId</span> equals p<span class="op">.</span><span class="fu">Id</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    select $<span class="st">"{o.Customer} bought {o.Quantity} x {p.Name}"</span><span class="op">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Method syntax</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> lines2 <span class="op">=</span> orders<span class="op">.</span><span class="fu">Join</span><span class="op">(</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    products<span class="op">,</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    o <span class="op">=&gt;</span> o<span class="op">.</span><span class="fu">ProductId</span><span class="op">,</span>          <span class="co">// outer key</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Id</span><span class="op">,</span>                 <span class="co">// inner key</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>o<span class="op">,</span> p<span class="op">)</span> <span class="op">=&gt;</span> $<span class="st">"{o.Customer} bought {o.Quantity} x {p.Name}"</span><span class="op">);</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>lines<span class="op">.</span><span class="fu">First</span><span class="op">());</span>   <span class="co">// Output: alice bought 2 x Keyboard</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>For a left outer join, use <code>GroupJoin</code> with <code>DefaultIfEmpty</code>, or <code>LeftJoin</code> on .NET 10. <code>GroupJoin</code> pairs each outer element with the sequence of its matches.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> orderCounts <span class="op">=</span> products<span class="op">.</span><span class="fu">GroupJoin</span><span class="op">(</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    orders<span class="op">,</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Id</span><span class="op">,</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    o <span class="op">=&gt;</span> o<span class="op">.</span><span class="fu">ProductId</span><span class="op">,</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">(</span>p<span class="op">,</span> matches<span class="op">)</span> <span class="op">=&gt;</span> <span class="kw">new</span> <span class="op">{</span> p<span class="op">.</span><span class="fu">Name</span><span class="op">,</span> Orders <span class="op">=</span> matches<span class="op">.</span><span class="fu">Count</span><span class="op">()</span> <span class="op">});</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="dt">string</span><span class="op">.</span><span class="fu">Join</span><span class="op">(</span><span class="st">", "</span><span class="op">,</span> orderCounts<span class="op">.</span><span class="fu">Select</span><span class="op">(</span>x <span class="op">=&gt;</span> $<span class="st">"{x.Name}={x.Orders}"</span><span class="op">)));</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="co">// Output: Keyboard=2, Mouse=0, Monitor=1, Webcam=0, Laptop=1</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="aggregates-and-aggregate" class="level3">
+<h3 class="anchored" data-anchor-id="aggregates-and-aggregate">Aggregates and <code>Aggregate</code></h3>
+<p>Built-in aggregates: <code>Count</code>, <code>Sum</code>, <code>Min</code>, <code>Max</code>, <code>Average</code>, <code>MinBy</code>, <code>MaxBy</code> (.NET 6). For anything else, <code>Aggregate</code> is a fold, like <code>functools.reduce</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb12"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>products<span class="op">.</span><span class="fu">Sum</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Stock</span><span class="op">));</span>            <span class="co">// Output: 25</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>products<span class="op">.</span><span class="fu">MaxBy</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Price</span><span class="op">)!.</span><span class="fu">Name</span><span class="op">);</span>    <span class="co">// Output: Laptop</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="dt">string</span> csv <span class="op">=</span> products<span class="op">.</span><span class="fu">Aggregate</span><span class="op">(</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    seed<span class="op">:</span> <span class="st">""</span><span class="op">,</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    func<span class="op">:</span> <span class="op">(</span>acc<span class="op">,</span> p<span class="op">)</span> <span class="op">=&gt;</span> acc<span class="op">.</span><span class="fu">Length</span> <span class="op">==</span> <span class="dv">0</span> <span class="op">?</span> p<span class="op">.</span><span class="fu">Name</span> <span class="op">:</span> $<span class="st">"{acc};{p.Name}"</span><span class="op">);</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>csv<span class="op">);</span>   <span class="co">// Output: Keyboard;Mouse;Monitor;Webcam;Laptop</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>Average</code>, <code>Min</code> and <code>Max</code> without a seed throw <code>InvalidOperationException</code> on an empty sequence of non-nullable values. <code>Sum</code> returns 0.</p>
+<hr>
+</section>
+</section>
+<section id="element-operators-and-quantifiers" class="level2">
+<h2 class="anchored" data-anchor-id="element-operators-and-quantifiers">5. Element Operators and Quantifiers</h2>
+<section id="any-all-contains" class="level3">
+<h3 class="anchored" data-anchor-id="any-all-contains"><code>Any</code>, <code>All</code>, <code>Contains</code></h3>
+<p>These short-circuit. <code>Any</code> stops at the first match. <code>All</code> stops at the first failure.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb13"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>products<span class="op">.</span><span class="fu">Any</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Stock</span> <span class="op">==</span> <span class="dv">0</span><span class="op">));</span>     <span class="co">// Output: True</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>products<span class="op">.</span><span class="fu">All</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Price</span> <span class="op">&gt;</span> <span class="dv">10</span>m<span class="op">));</span>    <span class="co">// Output: True</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="kw">new</span> <span class="dt">int</span><span class="op">[</span><span class="dv">0</span><span class="op">].</span><span class="fu">All</span><span class="op">(</span>x <span class="op">=&gt;</span> x <span class="op">&gt;</span> <span class="dv">100</span><span class="op">));</span>        <span class="co">// Output: True (vacuous, like Python's all([]))</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Use <code>Any()</code> to test for emptiness, not <code>Count() &gt; 0</code>. On a lazy sequence, <code>Count()</code> walks every element. On a database query, <code>Any()</code> becomes <code>EXISTS</code>, which stops early.</p>
+</section>
+<section id="first-vs-single-and-their-ordefault-forms" class="level3">
+<h3 class="anchored" data-anchor-id="first-vs-single-and-their-ordefault-forms"><code>First</code> vs <code>Single</code> and their <code>OrDefault</code> forms</h3>
+<p>These four operators look similar but state different expectations. Pick the one that matches what you know about the data.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 21%">
+<col style="width: 17%">
+<col style="width: 23%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>0 matches</th>
+<th>1 match</th>
+<th>2+ matches</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>First</code></td>
+<td>Throws</td>
+<td>Returns it</td>
+<td>Returns the first</td>
+<td>At least one must exist</td>
+</tr>
+<tr class="even">
+<td><code>FirstOrDefault</code></td>
+<td><code>default</code></td>
+<td>Returns it</td>
+<td>Returns the first</td>
+<td>Zero is valid, take any one</td>
+</tr>
+<tr class="odd">
+<td><code>Single</code></td>
+<td>Throws</td>
+<td>Returns it</td>
+<td>Throws</td>
+<td>Exactly one must exist</td>
+</tr>
+<tr class="even">
+<td><code>SingleOrDefault</code></td>
+<td><code>default</code></td>
+<td>Returns it</td>
+<td>Throws</td>
+<td>Zero or one, never more</td>
+</tr>
+<tr class="odd">
+<td><code>Last</code> / <code>LastOrDefault</code></td>
+<td>Like <code>First</code></td>
+<td></td>
+<td>Returns the last</td>
+<td>Rare, often means a missing sort</td>
+</tr>
+<tr class="even">
+<td><code>ElementAt(i)</code></td>
+<td>Throws if out of range</td>
+<td></td>
+<td></td>
+<td>Index into a sequence</td>
+</tr>
+</tbody>
+</table>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb14"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> laptop <span class="op">=</span> products<span class="op">.</span><span class="fu">Single</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Id</span> <span class="op">==</span> <span class="dv">5</span><span class="op">);</span>           <span class="co">// primary key: exactly one</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> firstCheap <span class="op">=</span> products<span class="op">.</span><span class="fu">First</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Price</span> <span class="op">&lt;</span> <span class="dv">50</span>m<span class="op">);</span>    <span class="co">// Mouse</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> missing <span class="op">=</span> products<span class="op">.</span><span class="fu">FirstOrDefault</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Id</span> <span class="op">==</span> <span class="dv">99</span><span class="op">);</span> <span class="co">// null</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co">// .NET 6: choose your own default</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> fallback <span class="op">=</span> products<span class="op">.</span><span class="fu">FirstOrDefault</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Id</span> <span class="op">==</span> <span class="dv">99</span><span class="op">,</span> products<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>missing <span class="kw">is</span> <span class="kw">null</span><span class="op">);</span>   <span class="co">// Output: True</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><code>Single</code> checks for a second match, so it reads past the first one. That cost is the point: it turns a data integrity bug into a loud exception. In Django terms, <code>Single</code> is <code>Model.objects.get()</code> (raises on none or many), and <code>FirstOrDefault</code> is <code>.filter().first()</code>.</p>
+<p>For a value type sequence, <code>FirstOrDefault</code> returns <code>0</code> or a zeroed struct on no match. That is ambiguous if <code>0</code> is a valid value. Project to a nullable type first, as in <code>.Select(x =&gt; (int?)x).FirstOrDefault()</code>, or use the overload with an explicit default.</p>
+<hr>
+</section>
+</section>
+<section id="deferred-vs-immediate-execution" class="level2">
+<h2 class="anchored" data-anchor-id="deferred-vs-immediate-execution">6. Deferred vs Immediate Execution</h2>
+<p>Most LINQ operators do not run when you call them. They return an object that describes the query. The work happens when something enumerates it: a <code>foreach</code>, or an operator that needs results.</p>
+<p>This is the same model as Python generators. <code>Where</code> and <code>Select</code> are built with <code>yield return</code>, the C# equivalent of <code>yield</code>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb15"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> nums <span class="op">=</span> <span class="kw">new</span> List<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="op">{</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span> <span class="op">};</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> query <span class="op">=</span> nums<span class="op">.</span><span class="fu">Where</span><span class="op">(</span>n <span class="op">=&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"checking {n}"</span><span class="op">);</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">return</span> n <span class="op">&gt;</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="op">});</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="st">"query built"</span><span class="op">);</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>nums<span class="op">.</span><span class="fu">Add</span><span class="op">(</span><span class="dv">4</span><span class="op">);</span>                       <span class="co">// the query has not run yet, so it sees this</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> <span class="op">(</span><span class="dt">var</span> n <span class="kw">in</span> query<span class="op">)</span> Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"got {n}"</span><span class="op">);</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="co">// Output:</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="co">// query built</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="co">// checking 1</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="co">// checking 2</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a><span class="co">// got 2</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="co">// checking 3</span></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a><span class="co">// got 3</span></span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a><span class="co">// checking 4</span></span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a><span class="co">// got 4</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The output interleaves. Each element flows through the whole pipeline before the next element starts. Nothing builds intermediate lists.</p>
+<section id="which-operators-run-immediately" class="level3">
+<h3 class="anchored" data-anchor-id="which-operators-run-immediately">Which operators run immediately</h3>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 34%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Category</th>
+<th>Operators</th>
+<th>Execution</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Streaming</td>
+<td><code>Where</code>, <code>Select</code>, <code>SelectMany</code>, <code>Take</code>, <code>Skip</code>, <code>Concat</code>, <code>Zip</code>, <code>Distinct</code></td>
+<td>Deferred, one element at a time</td>
+</tr>
+<tr class="even">
+<td>Buffering</td>
+<td><code>OrderBy</code>, <code>GroupBy</code>, <code>Reverse</code>, <code>Join</code> (inner side)</td>
+<td>Deferred, but reads the whole source on first <code>MoveNext</code></td>
+</tr>
+<tr class="odd">
+<td>Scalar</td>
+<td><code>Count</code>, <code>Sum</code>, <code>Any</code>, <code>First</code>, <code>Single</code>, <code>Aggregate</code>, <code>Max</code></td>
+<td>Immediate</td>
+</tr>
+<tr class="even">
+<td>Materialising</td>
+<td><code>ToList</code>, <code>ToArray</code>, <code>ToDictionary</code>, <code>ToHashSet</code>, <code>ToLookup</code></td>
+<td>Immediate, returns a snapshot</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="writing-your-own-operator" class="level3">
+<h3 class="anchored" data-anchor-id="writing-your-own-operator">Writing your own operator</h3>
+<p>An extension method with <code>yield return</code> is a lazy LINQ operator. Python developers will recognise it as a generator function.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb16"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span> <span class="kw">static</span> <span class="kw">class</span> SequenceExtensions</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">public</span> <span class="kw">static</span> IEnumerable<span class="op">&lt;</span>T<span class="op">&gt;</span> EveryNth<span class="op">&lt;</span>T<span class="op">&gt;(</span><span class="kw">this</span> IEnumerable<span class="op">&lt;</span>T<span class="op">&gt;</span> source<span class="op">,</span> <span class="dt">int</span> n<span class="op">)</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>        <span class="kw">foreach</span> <span class="op">(</span><span class="dt">var</span> item <span class="kw">in</span> source<span class="op">)</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>            <span class="kw">if</span> <span class="op">(</span>i<span class="op">++</span> <span class="op">%</span> n <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="kw">yield</span> <span class="kw">return</span> item<span class="op">;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> picks <span class="op">=</span> Enumerable<span class="op">.</span><span class="fu">Range</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">10</span><span class="op">).</span><span class="fu">EveryNth</span><span class="op">(</span><span class="dv">3</span><span class="op">);</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span><span class="dt">string</span><span class="op">.</span><span class="fu">Join</span><span class="op">(</span><span class="st">","</span><span class="op">,</span> picks<span class="op">));</span>   <span class="co">// Output: 1,4,7,10</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+</section>
+<section id="the-multiple-enumeration-trap" class="level2">
+<h2 class="anchored" data-anchor-id="the-multiple-enumeration-trap">7. The Multiple Enumeration Trap</h2>
+<p>A deferred query runs again every time you enumerate it. Each <code>foreach</code>, <code>Count()</code>, <code>Any()</code> or <code>First()</code> restarts it from the source.</p>
+<p>Python generators are single-use: the second loop over an exhausted generator yields nothing. A LINQ query does the opposite. It silently does all the work again. That is safe but slow, and wrong when the source changes or has side effects.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb17"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> calls <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> inStock <span class="op">=</span> products<span class="op">.</span><span class="fu">Where</span><span class="op">(</span>p <span class="op">=&gt;</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    calls<span class="op">++;</span>                        <span class="co">// stands in for an HTTP call or a DB hit</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">return</span> p<span class="op">.</span><span class="fu">Stock</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="op">});</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="kw">if</span> <span class="op">(</span>inStock<span class="op">.</span><span class="fu">Any</span><span class="op">())</span>                                            <span class="co">// stops at the 1st match</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"max {inStock.Max(p =&gt; p.Price)}"</span><span class="op">);</span>    <span class="co">// runs all 5 again</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"count {inStock.Count()}"</span><span class="op">);</span>                <span class="co">// runs all 5 again</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"calls = {calls}"</span><span class="op">);</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="co">// Output:</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="co">// max 1899.00</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a><span class="co">// count 4</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a><span class="co">// calls = 11</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The fix is to materialise once with <code>ToList()</code> or <code>ToArray()</code>, then reuse the list.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb18"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>calls <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> cached <span class="op">=</span> products<span class="op">.</span><span class="fu">Where</span><span class="op">(</span>p <span class="op">=&gt;</span> <span class="op">{</span> calls<span class="op">++;</span> <span class="kw">return</span> p<span class="op">.</span><span class="fu">Stock</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">;</span> <span class="op">}).</span><span class="fu">ToList</span><span class="op">();</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>_ <span class="op">=</span> cached<span class="op">.</span><span class="fu">Any</span><span class="op">();</span> _ <span class="op">=</span> cached<span class="op">.</span><span class="fu">Max</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Price</span><span class="op">);</span> _ <span class="op">=</span> cached<span class="op">.</span><span class="fu">Count</span><span class="op">;</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>Console<span class="op">.</span><span class="fu">WriteLine</span><span class="op">(</span>$<span class="st">"calls = {calls}"</span><span class="op">);</span>   <span class="co">// Output: calls = 5</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Warning
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Some sources cannot be enumerated twice at all: a forward-only database reader or a network stream. Others give different results each time, such as a query that calls <code>Random</code> or <code>DateTime.Now</code>. Materialise with <code>ToList()</code> when you will use the result more than once. Do not call <code>ToList()</code> in the middle of a long chain just in case: it costs a full copy and kills streaming.</p>
+</div>
+</div>
+<section id="method-signatures-that-help" class="level3">
+<h3 class="anchored" data-anchor-id="method-signatures-that-help">Method signatures that help</h3>
+<p>Accepting <code>IEnumerable&lt;T&gt;</code> and enumerating it twice inside a method is a hidden trap for callers. If the method needs the count or needs two passes, accept <code>IReadOnlyCollection&lt;T&gt;</code> or <code>IReadOnlyList&lt;T&gt;</code> instead. The signature then tells the caller that it expects a materialised collection. ReSharper and Rider flag this as “possible multiple enumeration”.</p>
+<hr>
+</section>
+</section>
+<section id="ienumerablet-vs-iqueryablet-ef-core" class="level2">
+<h2 class="anchored" data-anchor-id="ienumerablet-vs-iqueryablet-ef-core">8. <code>IEnumerable&lt;T&gt;</code> vs <code>IQueryable&lt;T&gt;</code> (EF Core)</h2>
+<p>The same LINQ code can run in two very different places.</p>
+<ul>
+<li>On <code>IEnumerable&lt;T&gt;</code>, the operators are methods in <code>System.Linq.Enumerable</code>. They take delegates (<code>Func&lt;T, bool&gt;</code>) and run in your process.</li>
+<li>On <code>IQueryable&lt;T&gt;</code>, the operators are methods in <code>System.Linq.Queryable</code>. They take <strong>expression trees</strong> (<code>Expression&lt;Func&lt;T, bool&gt;&gt;</code>). A provider such as EF Core reads the tree and translates it to SQL.</li>
+</ul>
+<p>The compiler picks based on the static type of the source. For the same lambda text, it emits either a compiled delegate or a data structure that describes the code. This is the C# feature that makes LINQ to SQL possible, and Python has no direct equivalent. Django’s ORM achieves a similar effect with <code>Q</code> objects and <code>F</code> expressions, but those are explicit APIs, not ordinary code.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb19"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co">// EF Core, with a DbContext that has DbSet&lt;Product&gt; Products</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>IQueryable<span class="op">&lt;</span>Product<span class="op">&gt;</span> q <span class="op">=</span> db<span class="op">.</span><span class="fu">Products</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">Where</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Category</span> <span class="op">==</span> <span class="st">"Peripherals"</span> <span class="op">&amp;&amp;</span> p<span class="op">.</span><span class="fu">Stock</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">OrderBy</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Price</span><span class="op">)</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">Take</span><span class="op">(</span><span class="dv">10</span><span class="op">);</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="dt">string</span> sql <span class="op">=</span> q<span class="op">.</span><span class="fu">ToQueryString</span><span class="op">();</span>   <span class="co">// inspect the generated SQL</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> page <span class="op">=</span> await q<span class="op">.</span><span class="fu">ToListAsync</span><span class="op">();</span> <span class="co">// one SQL query runs here</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The SQL is roughly <code>SELECT ... WHERE Category = 'Peripherals' AND Stock &gt; 0 ORDER BY Price LIMIT 10</code>. Filtering, sorting and paging all run in the database.</p>
+<section id="the-asenumerable-boundary" class="level3">
+<h3 class="anchored" data-anchor-id="the-asenumerable-boundary">The <code>AsEnumerable</code> boundary</h3>
+<p>Once a query becomes <code>IEnumerable&lt;T&gt;</code>, every later operator runs in memory. That boundary can be invisible in the code.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb20"><pre class="sourceCode csharp code-with-copy"><code class="sourceCode cs"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Bad: AsEnumerable switches to LINQ to Objects, so every row is loaded</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> bad <span class="op">=</span> db<span class="op">.</span><span class="fu">Products</span><span class="op">.</span><span class="fu">AsEnumerable</span><span class="op">().</span><span class="fu">Where</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Price</span> <span class="op">&gt;</span> <span class="dv">100</span>m<span class="op">).</span><span class="fu">ToList</span><span class="op">();</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Bad: the parameter type forces Func, not Expression</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>IEnumerable<span class="op">&lt;</span>Product<span class="op">&gt;</span> <span class="fu">Filter</span><span class="op">(</span>IEnumerable<span class="op">&lt;</span>Product<span class="op">&gt;</span> source<span class="op">)</span> <span class="op">=&gt;</span> source<span class="op">.</span><span class="fu">Where</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Price</span> <span class="op">&gt;</span> <span class="dv">100</span>m<span class="op">);</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Good: stays IQueryable, filter runs in SQL</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="dt">var</span> good <span class="op">=</span> await db<span class="op">.</span><span class="fu">Products</span><span class="op">.</span><span class="fu">Where</span><span class="op">(</span>p <span class="op">=&gt;</span> p<span class="op">.</span><span class="fu">Price</span> <span class="op">&gt;</span> <span class="dv">100</span>m<span class="op">).</span><span class="fu">ToListAsync</span><span class="op">();</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 41%">
+<col style="width: 39%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspect</th>
+<th><code>IEnumerable&lt;T&gt;</code></th>
+<th><code>IQueryable&lt;T&gt;</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lambda compiles to</td>
+<td>Delegate (<code>Func&lt;T, bool&gt;</code>)</td>
+<td>Expression tree</td>
+</tr>
+<tr class="even">
+<td>Runs in</td>
+<td>Your process</td>
+<td>The provider (SQL database)</td>
+</tr>
+<tr class="odd">
+<td>Any C# method allowed in lambdas</td>
+<td>Yes</td>
+<td>Only what the provider can translate (the final <code>Select</code> may run client side)</td>
+</tr>
+<tr class="even">
+<td>Untranslatable code</td>
+<td>Not applicable</td>
+<td>Throws at runtime (EF Core 3+)</td>
+</tr>
+<tr class="odd">
+<td>Django analogue</td>
+<td>A Python list</td>
+<td>A lazy <code>QuerySet</code></td>
+</tr>
+</tbody>
+</table>
+<p>EF Core 3 and later throw when they cannot translate a filter, sort or join, instead of silently running it in memory. That is deliberate: the old silent client evaluation caused many surprise full-table loads.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Tip
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The Django <code>QuerySet</code> rules carry over well. Queries are lazy. Iterating runs them. <code>len(qs)</code> and <code>qs.count()</code> differ the same way <code>ToList().Count</code> and <code>CountAsync()</code> differ. Use <code>Include</code> where you would use <code>select_related</code> or <code>prefetch_related</code>.</p>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">9. Summary</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 47%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Syntax</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>from x in xs where ... select ...</code></td>
+<td>Query syntax, compiles to method calls</td>
+</tr>
+<tr class="even">
+<td><code>Where(pred)</code> / <code>Select(map)</code></td>
+<td>Filter / project</td>
+</tr>
+<tr class="odd">
+<td><code>SelectMany(x =&gt; x.Children)</code></td>
+<td>Flatten</td>
+</tr>
+<tr class="even">
+<td><code>OrderBy(k).ThenBy(k2)</code></td>
+<td>Stable multi-key sort</td>
+</tr>
+<tr class="odd">
+<td><code>GroupBy(k)</code> / <code>ToLookup(k)</code></td>
+<td>Group lazily / eagerly</td>
+</tr>
+<tr class="even">
+<td><code>Join(inner, ok, ik, result)</code></td>
+<td>Inner hash join</td>
+</tr>
+<tr class="odd">
+<td><code>Aggregate(seed, func)</code></td>
+<td>Fold, like <code>reduce</code></td>
+</tr>
+<tr class="even">
+<td><code>Any()</code> / <code>All(pred)</code></td>
+<td>Short-circuit quantifiers</td>
+</tr>
+<tr class="odd">
+<td><code>First</code> / <code>Single</code> (<code>OrDefault</code>)</td>
+<td>At least one / exactly one (or none)</td>
+</tr>
+<tr class="even">
+<td><code>ToList()</code> / <code>ToArray()</code></td>
+<td>Materialise once, stop re-running</td>
+</tr>
+<tr class="odd">
+<td><code>IEnumerable&lt;T&gt;</code></td>
+<td>LINQ to Objects, delegates, in memory</td>
+</tr>
+<tr class="even">
+<td><code>IQueryable&lt;T&gt;</code></td>
+<td>Expression trees, translated by a provider</td>
+</tr>
+<tr class="odd">
+<td><code>yield return</code></td>
+<td>Write your own lazy operator</td>
+</tr>
+</tbody>
+</table>
+<hr>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/bthek1\.github\.io\/CSharp_Docs");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<script src="https://utteranc.es/client.js" repo="quarto-dev/quarto-web" issue-term="pathname" theme="github-light" crossorigin="anonymous" async="">
+</script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./delegates_lambdas_events.html" class="pagination-link" aria-label="Delegates, Lambdas and Events">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Delegates, Lambdas and Events</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./pattern_matching.html" class="pagination-link" aria-label="Pattern Matching">
+        <span class="nav-page-text">Pattern Matching</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page">
+<p>Trademark</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="https://github.com/bthek1/CSharp_Docs/issues">
+<p>FAQ</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="https://bthek1.github.io/bthek1_blog/index.html">
+<p>License</p>
+</a>
+  </li>  
+    <li class="nav-item">
+    <a class="nav-link" href="./index.html">
+<p>Trademark</p>
+</a>
+  </li>  
+</ul>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.dev/bthek1/CSharp_Docs/blob/main/13_LINQ.ipynb" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/bthek1/CSharp_Docs/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/bthek1/CSharp_Docs">
+      <i class="bi bi-github" role="img" aria-label="Github">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/benedict-thekkel/">
+      <i class="bi bi-linkedin" role="img" aria-label="Linkedin">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
